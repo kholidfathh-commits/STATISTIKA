@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modul Kebut Semalam — Statistika Pendidikan</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap');
+
+  :root{
+    --ink:#1a1410;
+    --paper:#faf6ef;
+    --paper2:#f3ece0;
+    --line:#e0d5c4;
+    --rust:#b4421f;
+    --rust-soft:#f6e3da;
+    --green:#1f5132;
+    --green-soft:#e3efe6;
+    --gold:#c08a1e;
+    --gold-soft:#f8eccf;
+    --blue:#1d4e6b;
+    --blue-soft:#e1ecf2;
+    --muted:#6f6354;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth; scroll-padding-top:70px;}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:'Inter',system-ui,sans-serif; line-height:1.7;
+    font-size:17px;
+  }
+
+  /* ===== top bar ===== */
+  .topbar{
+    position:sticky; top:0; z-index:50;
+    background:rgba(250,246,239,.93); backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:14px;
+    padding:11px 20px; flex-wrap:wrap;
+  }
+  .topbar b{font-family:'Fraunces',serif; font-weight:700; font-size:18px; letter-spacing:-.01em;}
+  .topbar .pill{
+    font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700;
+    background:var(--rust); color:#fff; padding:3px 9px; border-radius:20px;
+    text-transform:uppercase; letter-spacing:.05em;
+  }
+  .topbar nav{margin-left:auto; display:flex; gap:4px; flex-wrap:wrap;}
+  .topbar nav a{
+    font-size:12.5px; font-weight:600; color:var(--muted); text-decoration:none;
+    padding:5px 9px; border-radius:7px; white-space:nowrap;
+  }
+  .topbar nav a:hover{background:var(--paper2); color:var(--rust);}
+
+  /* ===== hero ===== */
+  .hero{
+    max-width:880px; margin:0 auto; padding:54px 26px 30px;
+  }
+  .hero .eyebrow{
+    font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700;
+    color:var(--rust); letter-spacing:.12em; text-transform:uppercase; margin-bottom:14px;
+  }
+  .hero h1{
+    font-family:'Fraunces',serif; font-weight:700; font-size:clamp(34px,6vw,52px);
+    line-height:1.04; letter-spacing:-.02em; margin:0 0 16px;
+  }
+  .hero h1 em{font-style:italic; color:var(--rust);}
+  .hero p.lead{font-size:18px; color:var(--muted); margin:0 0 26px; max-width:640px;}
+  .hero .meta{
+    display:flex; gap:10px; flex-wrap:wrap; font-size:13px;
+  }
+  .hero .meta span{
+    background:var(--paper2); border:1px solid var(--line); border-radius:8px;
+    padding:6px 12px; font-weight:600;
+  }
+
+  /* ===== container ===== */
+  main{max-width:880px; margin:0 auto; padding:0 26px 80px;}
+
+  /* ===== section ===== */
+  section{padding:46px 0 8px; border-top:1px solid var(--line);}
+  .sec-num{
+    font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:700;
+    color:var(--rust); letter-spacing:.08em;
+  }
+  section h2{
+    font-family:'Fraunces',serif; font-weight:700; font-size:clamp(26px,4vw,34px);
+    line-height:1.1; letter-spacing:-.015em; margin:6px 0 4px;
+  }
+  .sub{color:var(--muted); font-size:15px; margin:0 0 22px; font-style:italic;}
+
+  h3{
+    font-family:'Fraunces',serif; font-weight:600; font-size:21px;
+    margin:30px 0 8px; letter-spacing:-.01em;
+  }
+  h4{font-size:16px; font-weight:700; margin:20px 0 6px; color:var(--green);}
+  p{margin:0 0 14px;}
+  strong{font-weight:700;}
+  ul,ol{margin:0 0 16px; padding-left:22px;}
+  li{margin-bottom:7px;}
+
+  /* ===== callout boxes ===== */
+  .box{
+    border-radius:12px; padding:18px 20px; margin:18px 0;
+    border:1px solid var(--line);
+  }
+  .box .tag{
+    font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:700;
+    text-transform:uppercase; letter-spacing:.08em; display:inline-block; margin-bottom:7px;
+  }
+  .box p:last-child{margin-bottom:0;}
+  .box.idea{background:var(--gold-soft); border-color:#ecd9a8;}
+  .box.idea .tag{color:var(--gold);}
+  .box.why{background:var(--blue-soft); border-color:#c6dceb;}
+  .box.why .tag{color:var(--blue);}
+  .box.warn{background:var(--rust-soft); border-color:#edc9bb;}
+  .box.warn .tag{color:var(--rust);}
+  .box.win{background:var(--green-soft); border-color:#bcd9c4;}
+  .box.win .tag{color:var(--green);}
+
+  /* ===== formula ===== */
+  .formula{
+    background:var(--ink); color:#faf6ef; border-radius:12px;
+    padding:22px 24px; margin:18px 0; text-align:center;
+    font-family:'JetBrains Mono',monospace; overflow-x:auto;
+  }
+  .formula .fbig{font-size:24px; font-weight:700; line-height:1.5; letter-spacing:.01em;}
+  .formula .fnote{font-size:12px; color:#b8ac9b; margin-top:10px; font-family:'Inter',sans-serif;}
+  .frac{display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; margin:0 4px;}
+  .frac .top{border-bottom:2px solid #faf6ef; padding:0 8px 3px;}
+  .frac .bot{padding:3px 8px 0;}
+  .sqrt{border-top:2px solid #faf6ef; padding:2px 6px 0; margin-left:2px;}
+  .rad{font-size:1.3em;}
+
+  /* ===== tables ===== */
+  .tbl-wrap{overflow-x:auto; margin:16px 0;}
+  table{border-collapse:collapse; width:100%; font-size:14px; background:#fff; border-radius:8px; overflow:hidden;}
+  th,td{border:1px solid var(--line); padding:7px 10px; text-align:center;}
+  th{background:var(--ink); color:#faf6ef; font-weight:600; font-size:12.5px;}
+  tr:nth-child(even) td{background:var(--paper);}
+  td.hl{background:var(--gold-soft)!important; font-weight:700;}
+  caption{font-size:12.5px; color:var(--muted); margin-bottom:6px; font-weight:600; text-align:left;}
+
+  /* ===== step list ===== */
+  .steps{counter-reset:step; list-style:none; padding:0; margin:18px 0;}
+  .steps>li{
+    counter-increment:step; position:relative; padding:4px 0 16px 46px; margin:0;
+  }
+  .steps>li::before{
+    content:counter(step); position:absolute; left:0; top:0;
+    width:31px; height:31px; border-radius:50%;
+    background:var(--rust); color:#fff; font-family:'JetBrains Mono',monospace;
+    font-weight:700; font-size:14px; display:flex; align-items:center; justify-content:center;
+  }
+  .steps>li b{display:block; font-size:16px; margin-bottom:2px;}
+
+  /* mini inline formula in text */
+  code.m{font-family:'JetBrains Mono',monospace; background:var(--paper2); padding:1px 6px; border-radius:5px; font-size:14px; font-weight:700;}
+
+  .divider-note{font-size:13px; color:var(--muted); text-align:center; padding:8px 0 0;}
+
+  .kbd{font-family:'JetBrains Mono',monospace; background:#fff; border:1px solid var(--line); border-bottom-width:2px; border-radius:5px; padding:2px 7px; font-size:13px; font-weight:700;}
+
+  footer{
+    max-width:880px; margin:0 auto; padding:30px 26px 60px;
+    border-top:1px solid var(--line); color:var(--muted); font-size:13.5px;
+  }
+
+  @media(max-width:600px){
+    body{font-size:16px;}
+    .formula .fbig{font-size:19px;}
+    .topbar nav{width:100%; margin-left:0; overflow-x:auto; padding-bottom:2px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="pill">UAS</span>
+  <b>Statistika Pendidikan</b>
+  <nav>
+    <a href="#s1">1 · Normalitas</a>
+    <a href="#s2">2 · Homogenitas</a>
+    <a href="#s3">3 · t Berpasangan</a>
+    <a href="#s4">4 · t Bebas</a>
+    <a href="#s5">5 · Korelasi</a>
+    <a href="#s6">6 · Regresi</a>
+    <a href="#s7">7 · Excel & SPSS</a>
+  </nav>
+</div>
+
+<div class="hero">
+  <div class="eyebrow">Modul Kebut — Bisa dibaca 90 menit</div>
+  <h1>Tujuh materi ujian, <em>dijelaskan sesederhana mungkin.</em></h1>
+  <p class="lead">Tiap materi ada: untuk apa, rumusnya, contoh lengkap dengan angka, dan alasan kenapa langkahnya begitu. Kamu tinggal ikuti urutannya. Target: paham, bukan sekadar hafal.</p>
+  <div class="meta">
+    <span>📐 Rumus lengkap</span>
+    <span>🔢 Contoh berhitung</span>
+    <span>💡 Penjelasan "kenapa"</span>
+    <span>📊 Cara baca tabel</span>
+  </div>
+</div>
+
+<main>
+
+<!-- ============ INTRO BEKAL ============ -->
+<section id="bekal" style="border-top:none; padding-top:20px;">
+  <span class="sec-num">BEKAL DASAR — baca dulu, ini kunci semua bab</span>
+  <h2>3 hal yang muncul di semua uji</h2>
+  <p class="sub">Kalau paham 3 hal ini, semua bab cuma "ganti rumus".</p>
+
+  <h3>1. Hipotesis: H₀ dan H₁</h3>
+  <p>Setiap uji selalu mulai dengan dua tebakan:</p>
+  <ul>
+    <li><strong>H₀ (hipotesis nol)</strong> = tebakan "aman / tidak ada apa-apa". Contoh: "data normal", "tidak ada beda", "tidak ada hubungan".</li>
+    <li><strong>H₁ (hipotesis alternatif)</strong> = lawannya. "data tidak normal", "ada beda", "ada hubungan".</li>
+  </ul>
+
+  <h3>2. Aturan emas: hitung lawan tabel</h3>
+  <div class="box why">
+    <span class="tag">Kenapa begini</span>
+    <p>Hampir semua uji berakhir dengan membandingkan <strong>nilai hitung</strong> (dari datamu) dengan <strong>nilai tabel</strong> (patokan baku). Tabel itu seperti garis batas. Kalau hitunganmu melewati batas, berarti datamu "istimewa" → H₀ ditolak.</p>
+  </div>
+  <p>Tapi <strong>hati-hati, arahnya beda-beda</strong> tergantung uji:</p>
+  <div class="tbl-wrap">
+  <table>
+    <tr><th>Uji</th><th>H₀ ditolak kalau...</th><th>Artinya</th></tr>
+    <tr><td>Normalitas (K-S)</td><td>hitung <b>≥</b> tabel</td><td>data TIDAK normal</td></tr>
+    <tr><td>Homogenitas (F)</td><td>F hitung <b>></b> F tabel</td><td>varians TIDAK homogen</td></tr>
+    <tr><td>Komparasi (t)</td><td>|t hitung| <b>≥</b> t tabel</td><td>ADA beda</td></tr>
+    <tr><td>Korelasi (r)</td><td>r hitung <b>></b> r tabel</td><td>ADA hubungan</td></tr>
+  </table>
+  </div>
+  <div class="box warn">
+    <span class="tag">Paling sering salah</span>
+    <p>Untuk normalitas & homogenitas, kita <em>berharap H₀ diterima</em> (artinya data normal & homogen, syarat aman). Untuk komparasi & korelasi, biasanya kita <em>berharap H₀ ditolak</em> (artinya ada beda / ada hubungan = penelitian "berhasil"). Jangan kebalik.</p>
+  </div>
+
+  <h3>3. Taraf signifikansi (α)</h3>
+  <p>α adalah "seberapa berani kita salah". Biasanya <code class="m">α = 5% = 0,05</code> (kadang 1%). Angka ini yang dipakai untuk mencari nilai di tabel.</p>
+</section>
+
+
+<!-- ============ 1. NORMALITAS ============ -->
+<section id="s1">
+  <span class="sec-num">MATERI 01</span>
+  <h2>Uji Normalitas Data</h2>
+  <p class="sub">Metode: Kolmogorov–Smirnov (K-S) · sumber: slide Dr. Riva Lesta Ariany</p>
+
+  <div class="box idea">
+    <span class="tag">Untuk apa?</span>
+    <p>Mengecek apakah sebaran data kita mengikuti <strong>kurva normal</strong> (kurva lonceng). Ini syarat awal: banyak uji lain (seperti uji-t) baru boleh dipakai kalau datanya normal.</p>
+  </div>
+
+  <h3>Hipotesisnya</h3>
+  <ul>
+    <li><strong>H₀:</strong> Data berasal dari populasi yang berdistribusi <strong>normal</strong>.</li>
+    <li><strong>H₁:</strong> Data berasal dari populasi yang <strong>tidak</strong> normal.</li>
+  </ul>
+
+  <h3>Kriteria keputusan</h3>
+  <div class="box win">
+    <span class="tag">Hafalkan ini</span>
+    <p>Ambil nilai <strong>|FT − FS| terbesar</strong>, lalu bandingkan dengan tabel K-S:</p>
+    <p>• <code class="m">|FT−FS|<sub>maks</sub> &lt; tabel K-S</code> → H₀ <strong>diterima</strong>. Data NORMAL. ✅<br>
+       • <code class="m">|FT−FS|<sub>maks</sub> ≥ tabel K-S</code> → H₀ <strong>ditolak</strong>. Data TIDAK normal.</p>
+  </div>
+
+  <h3>Arti tiap kolom (ini yang bikin bingung)</h3>
+  <div class="tbl-wrap">
+  <table>
+    <tr><th>Kolom</th><th>Maksudnya</th><th>Cara dapat</th></tr>
+    <tr><td><b>Xi</b></td><td>Data, diurutkan dari kecil ke besar</td><td>urutkan dulu</td></tr>
+    <tr><td><b>F</b></td><td>Frekuensi (berapa kali muncul)</td><td>hitung manual</td></tr>
+    <tr><td><b>FKum</b></td><td>Frekuensi kumulatif (F ditumpuk)</td><td>jumlahkan ke bawah</td></tr>
+    <tr><td><b>FS</b></td><td>Peluang nyata dari data = FKum ÷ n</td><td>FKum/n</td></tr>
+    <tr><td><b>Z</b></td><td>Ubah data jadi skor baku</td><td>(Xi − x̄) ÷ s</td></tr>
+    <tr><td><b>FT</b></td><td>Peluang teori (dari tabel Z normal)</td><td>lihat tabel Z</td></tr>
+  </table>
+  </div>
+  <div class="box why">
+    <span class="tag">Kenapa pakai FT dan FS?</span>
+    <p><strong>FS</strong> = kenyataan data kamu. <strong>FT</strong> = "seandainya data ini benar-benar normal, harusnya segini". Kalau kenyataan (FS) dan teori normal (FT) <em>mirip</em> (selisihnya kecil), berarti datamu memang normal. Makin besar selisihnya, makin "tidak normal".</p>
+  </div>
+
+  <h3>Rumus Z (skor baku)</h3>
+  <div class="formula">
+    <div class="fbig">Z = <span class="frac"><span class="top">Xᵢ − x̄</span><span class="bot">s</span></span></div>
+    <div class="fnote">x̄ = rata-rata · s = simpangan baku</div>
+  </div>
+
+  <h3>📝 Contoh lengkap (dari slide)</h3>
+  <p>Nilai ujian 5 siswa: <strong>70, 80, 85, 90, 95</strong>. Diketahui x̄ = 84, s = 9,62. Uji normal dengan K-S, α = 5%.</p>
+  <div class="tbl-wrap">
+  <table>
+    <caption>Z dihitung: contoh data 70 → (70−84)/9,62 = −1,46. FT dilihat dari tabel Z.</caption>
+    <tr><th>No</th><th>Xi</th><th>F</th><th>FKum</th><th>FS = FKum/n</th><th>Z</th><th>FT (tabel Z)</th><th>|FT − FS|</th></tr>
+    <tr><td>1</td><td>70</td><td>1</td><td>1</td><td>1/5 = 0,2</td><td>−1,46</td><td>0,0721</td><td>0,1279</td></tr>
+    <tr><td>2</td><td>80</td><td>1</td><td>2</td><td>0,4</td><td>−0,42</td><td>0,3372</td><td>0,0628</td></tr>
+    <tr><td>3</td><td>85</td><td>1</td><td>3</td><td>0,6</td><td>0,10</td><td>0,5398</td><td>0,0602</td></tr>
+    <tr><td>4</td><td>90</td><td>1</td><td>4</td><td>0,8</td><td>0,62</td><td>0,7324</td><td>0,0676</td></tr>
+    <tr><td>5</td><td>95</td><td>1</td><td>5</td><td>1,0</td><td>1,14</td><td>0,8729</td><td class="hl">0,1279</td></tr>
+  </table>
+  </div>
+
+  <ol class="steps">
+    <li><b>Cari selisih terbesar</b> Dari kolom terakhir, nilai |FT−FS| terbesar = <strong>0,1279</strong>.</li>
+    <li><b>Cari tabel K-S</b> n = 5, α = 5% → lihat tabel → <strong>0,563</strong>.</li>
+    <li><b>Bandingkan</b> 0,1279 &lt; 0,563 → hitung lebih KECIL dari tabel.</li>
+    <li><b>Kesimpulan</b> H₀ diterima → <strong>data berdistribusi NORMAL.</strong> ✅</li>
+  </ol>
+
+  <h3>Tabel Kolmogorov–Smirnov (nilai kritis)</h3>
+  <div class="tbl-wrap">
+  <table>
+    <caption>Untuk n &gt; 50 atau n yang tak ada di tabel, pakai rumus pendekatan di baris bawah.</caption>
+    <tr><th>n</th><th>α = 10%</th><th>α = 5%</th><th>α = 1%</th></tr>
+    <tr><td>5</td><td>0,509</td><td>0,563</td><td>0,669</td></tr>
+    <tr><td>10</td><td>0,369</td><td>0,409</td><td>0,486</td></tr>
+    <tr><td>15</td><td>0,304</td><td>0,338</td><td>0,404</td></tr>
+    <tr><td>20</td><td>0,265</td><td>0,294</td><td>0,352</td></tr>
+    <tr><td>25</td><td>0,238</td><td>0,264</td><td>0,317</td></tr>
+    <tr><td>30</td><td>0,218</td><td>0,242</td><td>0,290</td></tr>
+    <tr><td><b>&gt;50</b></td><td>1,22/√n</td><td>1,36/√n</td><td>1,63/√n</td></tr>
+  </table>
+  </div>
+</section>
+
+
+<!-- ============ 2. HOMOGENITAS ============ -->
+<section id="s2">
+  <span class="sec-num">MATERI 02</span>
+  <h2>Uji Homogenitas Data</h2>
+  <p class="sub">Metode: Uji Fisher (F) · sumber: slide Dr. Riva Lesta Ariany</p>
+
+  <div class="box idea">
+    <span class="tag">Untuk apa?</span>
+    <p>Mengecek apakah dua kelompok data punya <strong>keragaman (varians) yang setara</strong>. Ibarat dua kelas: apakah sebaran nilainya sama-sama lebar, atau yang satu jauh lebih bervariasi. Ini syarat sebelum membandingkan dua kelompok.</p>
+  </div>
+
+  <h3>Hipotesisnya</h3>
+  <ul>
+    <li><strong>H₀:</strong> Kedua populasi punya varians <strong>homogen</strong> (σ₁² = σ₂²).</li>
+    <li><strong>H₁:</strong> Varians <strong>tidak</strong> homogen (σ₁² ≠ σ₂²).</li>
+  </ul>
+
+  <h3>Rumus utama</h3>
+  <div class="formula">
+    <div class="fbig">F = <span class="frac"><span class="top">Varians Terbesar</span><span class="bot">Varians Terkecil</span></span></div>
+    <div class="fnote">Selalu varians besar di atas, supaya F ≥ 1</div>
+  </div>
+  <p>Rumus variansnya (kalau data berfrekuensi):</p>
+  <div class="formula">
+    <div class="fbig">s² = <span class="frac"><span class="top">Σ f(xᵢ − x̄)²</span><span class="bot">n − 1</span></span></div>
+  </div>
+
+  <h3>📝 Contoh lengkap (dari slide)</h3>
+  <p>Membandingkan hasil belajar <strong>metode diskusi</strong> vs <strong>metode ceramah</strong>, masing-masing 20 siswa, α = 5%.</p>
+
+  <h4>Langkah hitung varians metode Diskusi</h4>
+  <div class="tbl-wrap">
+  <table>
+    <caption>x̄ diskusi = Σfx/Σf = 1504/20 = 75,2</caption>
+    <tr><th>x</th><th>f</th><th>fx</th><th>x − x̄</th><th>(x−x̄)²</th><th>f(x−x̄)²</th></tr>
+    <tr><td>53</td><td>1</td><td>53</td><td>−22,2</td><td>492,84</td><td>492,84</td></tr>
+    <tr><td>56</td><td>4</td><td>224</td><td>−19,2</td><td>368,64</td><td>1474,56</td></tr>
+    <tr><td>65</td><td>1</td><td>65</td><td>−10,2</td><td>104,04</td><td>104,04</td></tr>
+    <tr><td>78</td><td>5</td><td>390</td><td>2,8</td><td>7,84</td><td>39,2</td></tr>
+    <tr><td>84</td><td>7</td><td>588</td><td>8,8</td><td>77,44</td><td>542,08</td></tr>
+    <tr><td>92</td><td>2</td><td>184</td><td>16,8</td><td>282,24</td><td>564,48</td></tr>
+    <tr><td><b>Σ</b></td><td><b>20</b></td><td><b>1504</b></td><td></td><td></td><td><b>3217,2</b></td></tr>
+  </table>
+  </div>
+  <p>Varians diskusi: <code class="m">s² = 3217,2 ÷ 19 = 169,33</code></p>
+
+  <h4>Varians metode Ceramah (cara sama)</h4>
+  <p>x̄ ceramah = 1408/20 = 70,4 ; Σf(x−x̄)² = 1624,8 → <code class="m">s² = 1624,8 ÷ 19 = 85,52</code></p>
+
+  <ol class="steps">
+    <li><b>Hitung F</b> F = 169,33 ÷ 85,52 = <strong>1,98</strong> (varians besar diskusi ÷ varians kecil ceramah).</li>
+    <li><b>Derajat bebas</b> dk pembilang = n₁−1 = 19 ; dk penyebut = n₂−1 = 19.</li>
+    <li><b>Cari F tabel</b> α=5%, dk(19,19) → F tabel = <strong>2,17</strong>.</li>
+    <li><b>Bandingkan</b> F hitung 1,98 &lt; F tabel 2,17.</li>
+    <li><b>Kesimpulan</b> H₀ diterima → <strong>kedua varians HOMOGEN.</strong> ✅</li>
+  </ol>
+
+  <div class="box why">
+    <span class="tag">Kenapa varians besar dibagi varians kecil?</span>
+    <p>Supaya hasil F selalu ≥ 1, jadi gampang dibandingkan dengan tabel F (yang isinya semua angka di atas 1). Kalau dibalik, hasilnya pecahan kecil dan ribet bacanya.</p>
+  </div>
+
+  <div class="box warn">
+    <span class="tag">Soal latihan tipe lain</span>
+    <p>Kadang soal langsung kasih varians, contoh: "Kelas A varians 25, Kelas B varians 15". Tinggal: F = 25/15 = 1,67. Tidak perlu hitung dari tabel frekuensi. Baca soal baik-baik dulu.</p>
+  </div>
+</section>
+
+
+<!-- ============ 3. KOMPARASI BERPASANGAN ============ -->
+<section id="s3">
+  <span class="sec-num">MATERI 03</span>
+  <h2>Komparasi Dua Sampel Berpasangan</h2>
+  <p class="sub">Uji-t Berpasangan (Paired T-Test) · sumber: slide PERT 12</p>
+
+  <div class="box idea">
+    <span class="tag">Untuk apa?</span>
+    <p>Membandingkan <strong>satu kelompok yang sama</strong>, diukur <strong>dua kali</strong>: sebelum dan sesudah perlakuan. Contoh: nilai siswa SEBELUM dan SESUDAH diajar pakai video. Datanya "berpasangan" karena orangnya sama.</p>
+  </div>
+
+  <div class="box why">
+    <span class="tag">Apa beda "berpasangan" vs "bebas"?</span>
+    <p><strong>Berpasangan</strong> = orang sama, diukur 2x (sebelum–sesudah). <strong>Bebas</strong> = dua kelompok orang berbeda (kelas A vs kelas B). Ini yang menentukan rumus mana yang dipakai. Jangan tertukar.</p>
+  </div>
+
+  <h3>Hipotesisnya</h3>
+  <ul>
+    <li><strong>H₀:</strong> Tidak ada perbedaan sebelum dan sesudah perlakuan (μ₁ = μ₂).</li>
+    <li><strong>H₁:</strong> Ada perbedaan (μ₁ ≠ μ₂).</li>
+  </ul>
+
+  <h3>Rumus (3 langkah inti)</h3>
+  <p>Kuncinya kolom <strong>B = Beda = Y − X</strong> (sesudah dikurangi sebelum).</p>
+  <h4>1. Rata-rata Beda</h4>
+  <div class="formula"><div class="fbig">B̄ = <span class="frac"><span class="top">Σ Bᵢ</span><span class="bot">n</span></span></div></div>
+  <h4>2. Simpangan baku Beda</h4>
+  <div class="formula">
+    <div class="fbig">s<sub>B</sub> = <span class="rad">√</span><span class="sqrt"><span class="frac"><span class="top">n·ΣBᵢ² − (ΣBᵢ)²</span><span class="bot">n(n − 1)</span></span></span></div>
+  </div>
+  <h4>3. t hitung</h4>
+  <div class="formula">
+    <div class="fbig">t = <span class="frac"><span class="top">B̄</span><span class="bot">s<sub>B</sub> / √n</span></span></div>
+  </div>
+
+  <h3>📝 Contoh lengkap (dari slide)</h3>
+  <p>Nilai 25 mahasiswa sebelum (X) & sesudah (Y) pakai model audio visual. Dari tabel didapat: <strong>n = 25</strong>, <strong>ΣB = 130</strong>, <strong>ΣB² = 1350</strong>. α = 5%.</p>
+  <div class="box" style="background:#fff;">
+    <p style="margin:0;"><b>Cara isi kolom B dan B²:</b> kalau siswa ke-1 nilai X=75, Y=85 → B = 85−75 = 10 → B² = 100. Lakukan untuk semua 25 baris, lalu jumlahkan jadi ΣB dan ΣB².</p>
+  </div>
+
+  <ol class="steps">
+    <li><b>Rata-rata Beda</b> B̄ = 130 ÷ 25 = <strong>5,2</strong></li>
+    <li><b>Simpangan baku Beda</b><br>
+      s<sub>B</sub> = √[ (25×1350 − 130²) ÷ (25×24) ]<br>
+      = √[ (33750 − 16900) ÷ 600 ] = √[ 16850 ÷ 600 ] = √28,08 = <strong>5,299</strong></li>
+    <li><b>t hitung</b> t = 5,2 ÷ (5,299 ÷ √25) = 5,2 ÷ 1,06 = <strong>4,91</strong></li>
+    <li><b>t tabel</b> dk = n−1 = 24, α=5% → t tabel = <strong>2,06</strong></li>
+    <li><b>Bandingkan</b> |t hitung| 4,91 &gt; t tabel 2,06</li>
+    <li><b>Kesimpulan</b> H₀ ditolak → <strong>ADA perbedaan signifikan</strong> antara sebelum dan sesudah pakai audio visual. ✅</li>
+  </ol>
+
+  <div class="box win">
+    <span class="tag">Kalau data TIDAK normal</span>
+    <p>Kalau syarat normalitas gagal, uji-t berpasangan diganti <strong>Uji Wilcoxon (Match Pairs Test)</strong>. Caranya: urutkan nilai Beda tanpa lihat tanda, beri peringkat, jumlahkan peringkat positif & negatif, ambil <strong>T = jumlah peringkat terkecil</strong>. Aturan: <code class="m">T hitung ≤ T tabel → H₀ ditolak</code> (kebalikan dari uji lain). Untuk n &gt; 25 pakai rumus Z.</p>
+  </div>
+
+  <h3>Tabel distribusi t (α = 5% & 1%)</h3>
+  <div class="tbl-wrap">
+  <table>
+    <tr><th>dk</th><th>1%</th><th>5%</th><th>dk</th><th>1%</th><th>5%</th></tr>
+    <tr><td>1</td><td>63,66</td><td>12,71</td><td>20</td><td>2,84</td><td>2,09</td></tr>
+    <tr><td>5</td><td>4,03</td><td>2,57</td><td>21</td><td>2,83</td><td>2,08</td></tr>
+    <tr><td>10</td><td>3,17</td><td>2,23</td><td>22</td><td>2,82</td><td>2,07</td></tr>
+    <tr><td>15</td><td>2,95</td><td>2,13</td><td>23</td><td>2,81</td><td>2,07</td></tr>
+    <tr><td>18</td><td>2,88</td><td>2,10</td><td><b>24</b></td><td>2,80</td><td><b>2,06</b></td></tr>
+    <tr><td>19</td><td>2,86</td><td>2,09</td><td>30</td><td>2,75</td><td>2,04</td></tr>
+  </table>
+  </div>
+</section>
+
+
+<!-- ============ 4. KOMPARASI BEBAS ============ -->
+<section id="s4">
+  <span class="sec-num">MATERI 04</span>
+  <h2>Komparasi Dua Sampel Bebas</h2>
+  <p class="sub">Uji-t Independent · sumber: slide PERT 13 + rumus baku</p>
+
+  <div class="box idea">
+    <span class="tag">Untuk apa?</span>
+    <p>Membandingkan <strong>dua kelompok orang yang berbeda</strong>. Contoh: nilai kelas yang diajar metode demonstrasi vs kelas yang diajar metode eksperimen. Orangnya tidak sama, jadi tidak bisa dipasangkan.</p>
+  </div>
+
+  <h3>Hipotesisnya</h3>
+  <ul>
+    <li><strong>H₀:</strong> Tidak ada perbedaan rata-rata dua kelompok (μ₁ = μ₂).</li>
+    <li><strong>H₁:</strong> Ada perbedaan (μ₁ ≠ μ₂).</li>
+  </ul>
+
+  <h3>Rumus t hitung (asumsi varians sama)</h3>
+  <div class="formula">
+    <div class="fbig">t = <span class="frac"><span class="top">x̄₁ − x̄₂</span><span class="bot">s<sub>gab</sub> · <span class="rad">√</span><span class="sqrt">(1/n₁) + (1/n₂)</span></span></span></div>
+    <div class="fnote">x̄₁, x̄₂ = rata-rata tiap kelompok · n = jumlah anggota</div>
+  </div>
+  <p>dengan simpangan baku gabungan:</p>
+  <div class="formula">
+    <div class="fbig">s<sub>gab</sub> = <span class="rad">√</span><span class="sqrt"><span class="frac"><span class="top">(n₁−1)s₁² + (n₂−1)s₂²</span><span class="bot">n₁ + n₂ − 2</span></span></span></div>
+  </div>
+
+  <h3>Langkah pengujian</h3>
+  <ol class="steps">
+    <li><b>Hitung rata-rata</b> x̄₁ dan x̄₂ tiap kelompok.</li>
+    <li><b>Hitung varians</b> s₁² dan s₂² tiap kelompok.</li>
+    <li><b>Gabungkan</b> masukkan ke rumus s<sub>gab</sub>.</li>
+    <li><b>Hitung t</b> masukkan ke rumus t hitung.</li>
+    <li><b>t tabel</b> dk = n₁ + n₂ − 2.</li>
+    <li><b>Bandingkan</b> |t hitung| ≥ t tabel → ada beda (H₀ ditolak). Kalau &lt; → tidak ada beda (H₀ diterima).</li>
+  </ol>
+
+  <div class="box win">
+    <span class="tag">Cara cepat di Excel (yang dipakai di slide)</span>
+    <p>Slide PERT 13 mengerjakan ini lewat Excel. Hasil output bertuliskan <strong>t Stat</strong> (= t hitung) dan <strong>t Critical two-tail</strong> (= t tabel). Contoh hasil: t Stat = 1,75 dan t Critical = 2,05. Karena 1,75 &lt; 2,05 → <strong>H₀ diterima</strong> (tidak ada beda). Cara Excel lengkap ada di Materi 7.</p>
+  </div>
+
+  <div class="box why">
+    <span class="tag">Kenapa dk = n₁ + n₂ − 2?</span>
+    <p>Karena kita "kehilangan" 2 derajat bebas — satu untuk setiap rata-rata kelompok yang kita hitung. Beda dengan berpasangan (dk = n−1) yang cuma punya satu kelompok beda.</p>
+  </div>
+
+  <div class="box warn">
+    <span class="tag">Kalau data TIDAK normal</span>
+    <p>Uji-t bebas diganti <strong>Uji Mann-Whitney (Uji U)</strong>. Konsepnya: gabung semua data, beri peringkat, lalu bandingkan jumlah peringkat dua kelompok.</p>
+  </div>
+</section>
+
+
+<!-- ============ 5. KORELASI ============ -->
+<section id="s5">
+  <span class="sec-num">MATERI 05</span>
+  <h2>Korelasi Product Moment Pearson</h2>
+  <p class="sub">sumber: Buku Statistika Pendidikan, Yayu Nurhayati Rahayu (UIN) — BAB 10</p>
+
+  <div class="box idea">
+    <span class="tag">Untuk apa?</span>
+    <p>Mengukur <strong>seberapa kuat hubungan</strong> antara dua hal. Contoh: apakah makin tinggi motivasi belajar (X) makin tinggi prestasi (Y)? Hasilnya angka <strong>r</strong> antara −1 sampai +1.</p>
+  </div>
+
+  <h3>Arti tanda dan besar r</h3>
+  <ul>
+    <li><strong>r positif (+):</strong> searah. X naik → Y naik. (Contoh: harga BBM naik → ongkos angkutan naik.)</li>
+    <li><strong>r negatif (−):</strong> berlawanan. X naik → Y turun. (Contoh: makin rajin latihan → makin sedikit kesalahan.)</li>
+  </ul>
+  <div class="tbl-wrap">
+  <table>
+    <caption>Tabel interpretasi nilai r (Sugiyono, 2010)</caption>
+    <tr><th>Besar r</th><th>Arti hubungan</th></tr>
+    <tr><td>0,00 – 0,19</td><td>Sangat lemah (dianggap tidak ada)</td></tr>
+    <tr><td>0,20 – 0,39</td><td>Lemah / rendah</td></tr>
+    <tr><td>0,40 – 0,59</td><td>Sedang / cukup</td></tr>
+    <tr><td>0,60 – 0,79</td><td>Kuat / tinggi</td></tr>
+    <tr><td>0,80 – 1,00</td><td>Sangat kuat / sangat tinggi</td></tr>
+  </table>
+  </div>
+
+  <h3>Hipotesisnya</h3>
+  <ul>
+    <li><strong>H₀:</strong> Tidak ada korelasi positif yang signifikan antara X dan Y (ρ = 0).</li>
+    <li><strong>H₁:</strong> Ada korelasi positif yang signifikan (ρ ≠ 0).</li>
+  </ul>
+
+  <h3>Rumus r</h3>
+  <div class="formula">
+    <div class="fbig">r<sub>xy</sub> = <span class="frac"><span class="top">n·ΣXY − (ΣX)(ΣY)</span><span class="bot"><span class="rad">√</span><span class="sqrt">[n·ΣX² − (ΣX)²][n·ΣY² − (ΣY)²]</span></span></span></div>
+  </div>
+
+  <h3>📝 Contoh lengkap (dari buku)</h3>
+  <p>Motivasi belajar (X) vs prestasi (Y) dari 8 siswa, α = 5%.</p>
+  <div class="tbl-wrap">
+  <table>
+    <caption>Buat 6 kolom: X, Y, X², Y², XY, lalu jumlahkan semua.</caption>
+    <tr><th>n</th><th>X</th><th>Y</th><th>X²</th><th>Y²</th><th>XY</th></tr>
+    <tr><td>1</td><td>10</td><td>20</td><td>100</td><td>400</td><td>200</td></tr>
+    <tr><td>2</td><td>30</td><td>30</td><td>900</td><td>900</td><td>900</td></tr>
+    <tr><td>3</td><td>70</td><td>75</td><td>4900</td><td>5625</td><td>5250</td></tr>
+    <tr><td>4</td><td>50</td><td>40</td><td>2500</td><td>1600</td><td>2000</td></tr>
+    <tr><td>5</td><td>45</td><td>75</td><td>2025</td><td>5625</td><td>3375</td></tr>
+    <tr><td>6</td><td>65</td><td>80</td><td>4225</td><td>6400</td><td>5200</td></tr>
+    <tr><td>7</td><td>60</td><td>55</td><td>3600</td><td>3025</td><td>3300</td></tr>
+    <tr><td>8</td><td>40</td><td>50</td><td>1600</td><td>2500</td><td>2000</td></tr>
+    <tr><td><b>Σ</b></td><td><b>370</b></td><td><b>425</b></td><td><b>19850</b></td><td><b>26075</b></td><td><b>22225</b></td></tr>
+  </table>
+  </div>
+
+  <ol class="steps">
+    <li><b>Masukkan ke rumus</b><br>
+      r = [8(22225) − (370)(425)] ÷ √([8(19850)−370²][8(26075)−425²])</li>
+    <li><b>Hitung atas</b> 177800 − 157250 = <strong>20550</strong></li>
+    <li><b>Hitung bawah</b> √[(158800−136900)(208600−180625)] = √[(21900)(27975)] = √612652500 = <strong>24751,82</strong></li>
+    <li><b>r hitung</b> 20550 ÷ 24751,82 = <strong>0,83</strong></li>
+    <li><b>r tabel</b> dk = n−2 = 6, α=5% → r tabel = <strong>0,707</strong></li>
+    <li><b>Bandingkan</b> 0,83 &gt; 0,707 → H₀ ditolak.</li>
+    <li><b>Kesimpulan</b> Ada <strong>korelasi positif sangat kuat</strong> (0,83 masuk kategori 0,80–1,00) dan signifikan antara motivasi & prestasi. ✅</li>
+  </ol>
+
+  <h3>Lanjutan: Koefisien Determinasi (KD)</h3>
+  <div class="box idea">
+    <span class="tag">Untuk apa?</span>
+    <p>Mengukur <strong>seberapa besar pengaruh X terhadap Y dalam persen</strong>.</p>
+  </div>
+  <div class="formula"><div class="fbig">KD = r² × 100%</div></div>
+  <p>Dari contoh: KD = (0,83)² × 100% = <strong>68,9%</strong>.</p>
+  <div class="box win">
+    <span class="tag">Cara baca</span>
+    <p>Artinya: motivasi belajar (X) mempengaruhi prestasi (Y) sebesar <strong>68,9%</strong>. Sisanya <strong>31,1%</strong> dipengaruhi faktor lain (lingkungan, guru, dll).</p>
+  </div>
+</section>
+
+
+<!-- ============ 6. REGRESI ============ -->
+<section id="s6">
+  <span class="sec-num">MATERI 06</span>
+  <h2>Uji Regresi Linier Sederhana</h2>
+  <p class="sub">⚠️ Tidak ada di dokumenmu — disusun dari rumus baku statistika pendidikan</p>
+
+  <div class="box idea">
+    <span class="tag">Untuk apa?</span>
+    <p>Kalau korelasi cuma bilang "ada hubungan", regresi melangkah lebih jauh: <strong>membuat rumus prediksi</strong>. Contoh: kalau motivasi seorang siswa 80, kira-kira prestasinya berapa? Regresi menjawab itu.</p>
+  </div>
+
+  <div class="box why">
+    <span class="tag">Beda korelasi vs regresi</span>
+    <p><strong>Korelasi</strong> = mengukur kekuatan hubungan (angka r). <strong>Regresi</strong> = membuat garis/rumus untuk meramal nilai Y dari X. Korelasi tidak peduli mana sebab mana akibat; regresi jelas: X mempengaruhi Y.</p>
+  </div>
+
+  <h3>Rumus persamaan regresi</h3>
+  <div class="formula">
+    <div class="fbig">Ŷ = a + b·X</div>
+    <div class="fnote">a = titik potong (nilai Y saat X=0) · b = kemiringan (perubahan Y tiap X naik 1)</div>
+  </div>
+
+  <h4>Rumus b (kemiringan)</h4>
+  <div class="formula">
+    <div class="fbig">b = <span class="frac"><span class="top">n·ΣXY − (ΣX)(ΣY)</span><span class="bot">n·ΣX² − (ΣX)²</span></span></div>
+  </div>
+  <h4>Rumus a (konstanta)</h4>
+  <div class="formula">
+    <div class="fbig">a = <span class="frac"><span class="top">ΣY − b·ΣX</span><span class="bot">n</span></span></div>
+    <div class="fnote">atau: a = Ȳ − b·X̄</div>
+  </div>
+
+  <div class="box win">
+    <span class="tag">Kabar baik</span>
+    <p>Lihat rumus b — angkanya <strong>persis sama</strong> dengan bahan korelasi: butuh ΣX, ΣY, ΣXY, ΣX². Jadi kalau soal regresi pakai tabel seperti korelasi, kamu sudah punya semua bahannya. Tinggal masukkan rumus.</p>
+  </div>
+
+  <h3>📝 Contoh lengkap (pakai data korelasi tadi)</h3>
+  <p>Pakai data Materi 5: n=8, ΣX=370, ΣY=425, ΣXY=22225, ΣX²=19850.</p>
+  <ol class="steps">
+    <li><b>Hitung b</b><br>
+      b = [8(22225) − (370)(425)] ÷ [8(19850) − 370²]<br>
+      = [177800 − 157250] ÷ [158800 − 136900]<br>
+      = 20550 ÷ 21900 = <strong>0,938</strong></li>
+    <li><b>Hitung a</b><br>
+      a = [425 − 0,938(370)] ÷ 8 = [425 − 347,06] ÷ 8 = 77,94 ÷ 8 = <strong>9,74</strong></li>
+    <li><b>Tulis persamaan</b> <code class="m">Ŷ = 9,74 + 0,938·X</code></li>
+    <li><b>Pakai untuk meramal</b> Kalau motivasi X = 80, maka prediksi prestasi:<br>
+      Ŷ = 9,74 + 0,938(80) = 9,74 + 75,04 = <strong>84,78</strong></li>
+  </ol>
+
+  <div class="box why">
+    <span class="tag">Cara baca b dan a</span>
+    <p><strong>b = 0,938</strong> artinya: tiap motivasi (X) naik 1 poin, prestasi (Y) diperkirakan naik 0,938 poin. <strong>a = 9,74</strong> artinya: kalau motivasi 0, prestasi dasar diperkirakan 9,74. Karena b positif, hubungannya searah.</p>
+  </div>
+
+  <h3>Uji signifikansi (apakah pengaruhnya nyata?)</h3>
+  <ul>
+    <li><strong>H₀:</strong> b = 0 (X tidak berpengaruh terhadap Y).</li>
+    <li><strong>H₁:</strong> b ≠ 0 (X berpengaruh terhadap Y).</li>
+  </ul>
+  <p>Diuji pakai <strong>uji-t</strong> atau <strong>uji-F</strong>. Aturan umum: <code class="m">t hitung &gt; t tabel</code> (atau Sig. &lt; 0,05 di SPSS) → H₀ ditolak → pengaruh X terhadap Y <strong>signifikan</strong>. Di SPSS angka ini langsung muncul di tabel <em>Coefficients</em> dan <em>ANOVA</em>.</p>
+
+  <div class="box warn">
+    <span class="tag">Catatan jujur</span>
+    <p>Materi ini tidak ada di slide/buku yang kamu kasih. Rumus di atas adalah rumus baku yang dipakai semua buku statistika (Sugiyono dll), jadi aman. Tapi kalau dosenmu pakai notasi/contoh khusus, minta slide PERT 14 untuk memastikan format jawaban yang dia mau.</p>
+  </div>
+</section>
+
+
+<!-- ============ 7. EXCEL & SPSS ============ -->
+<section id="s7">
+  <span class="sec-num">MATERI 07</span>
+  <h2>Excel & SPSS dalam Pengolahan Data</h2>
+  <p class="sub">sumber: Modul Praktikum SPSS + slide PERT 12 & 13</p>
+
+  <div class="box idea">
+    <span class="tag">Inti materi ini</span>
+    <p>Semua uji manual tadi bisa dikerjakan otomatis pakai Excel atau SPSS. Yang penting kamu tahu: <strong>menu mana yang diklik</strong> dan <strong>cara baca hasilnya</strong>.</p>
+  </div>
+
+  <h3>A. Aturan baca hasil SPSS (paling penting!)</h3>
+  <div class="box win">
+    <span class="tag">Kunci semua output SPSS</span>
+    <p>SPSS tidak menyuruhmu bandingkan dengan tabel. Cukup lihat angka <strong>Sig.</strong> (signifikansi / p-value):</p>
+    <p>• <code class="m">Sig. &lt; 0,05</code> → H₀ ditolak<br>
+       • <code class="m">Sig. ≥ 0,05</code> → H₀ diterima</p>
+  </div>
+  <div class="box why">
+    <span class="tag">Hati-hati artinya kebalik-balik</span>
+    <p>Untuk <strong>normalitas & homogenitas</strong>: Sig. ≥ 0,05 itu BAGUS (data normal/homogen). Untuk <strong>korelasi, komparasi, regresi</strong>: Sig. &lt; 0,05 itu BAGUS (ada hubungan/beda/pengaruh). Ingat lagi tabel di bagian Bekal Dasar.</p>
+  </div>
+
+  <h3>B. Langkah uji di SPSS (ringkas)</h3>
+  <div class="tbl-wrap">
+  <table>
+    <tr><th>Uji</th><th>Menu di SPSS</th><th>Lihat hasil di</th></tr>
+    <tr><td>Normalitas</td><td>Analyze → Descriptive → Explore → Plots → Normality</td><td>Kolmogorov-Smirnov / Shapiro-Wilk (kolom Sig.)</td></tr>
+    <tr><td>Homogenitas</td><td>Analyze → Compare Means → One-Way ANOVA → Homogeneity</td><td>Levene's Test (Sig.)</td></tr>
+    <tr><td>t Berpasangan</td><td>Analyze → Compare Means → Paired-Samples T Test</td><td>Sig. (2-tailed)</td></tr>
+    <tr><td>t Bebas</td><td>Analyze → Compare Means → Independent-Samples T Test</td><td>Sig. (2-tailed)</td></tr>
+    <tr><td>Korelasi</td><td>Analyze → Correlate → Bivariate → Pearson</td><td>Pearson Correlation & Sig.</td></tr>
+    <tr><td>Regresi</td><td>Analyze → Regression → Linear</td><td>Coefficients (a, b, Sig.) & R Square</td></tr>
+  </table>
+  </div>
+
+  <h3>C. Langkah uji-t di Excel (dari slide PERT 12 & 13)</h3>
+  <ol class="steps">
+    <li><b>Input data</b> Ketik dua kolom data (misal kolom Sebelum & Sesudah, atau Metode A & B).</li>
+    <li><b>Buka Data Analysis</b> Klik menu <span class="kbd">Data</span> → <span class="kbd">Data Analysis</span> (di pojok kanan).</li>
+    <li><b>Pilih jenis uji</b><br>
+      • Berpasangan: pilih <em>"t-Test: Paired Two Sample for Means"</em><br>
+      • Bebas: pilih <em>"t-Test: Two-Sample Assuming Equal Variances"</em></li>
+    <li><b>Isi kolom</b> Variable 1 Range = data pertama, Variable 2 Range = data kedua, Alpha = 0,05.</li>
+    <li><b>Baca output</b> Lihat dua angka kunci:
+      <br>• <strong>t Stat</strong> = t hitung
+      <br>• <strong>t Critical two-tail</strong> = t tabel</li>
+    <li><b>Putuskan</b> Kalau |t Stat| &gt; t Critical → ada beda (H₀ ditolak). Contoh slide: t Stat 1,75 &lt; t Critical 2,05 → H₀ diterima (tidak ada beda).</li>
+  </ol>
+
+  <div class="box why">
+    <span class="tag">Kenapa hasil Excel & manual harus sama?</span>
+    <p>Karena Excel/SPSS cuma menjalankan rumus yang sama persis dengan yang kamu hitung manual. Bedanya cuma kecepatan dan SPSS membulatkan, Excel lebih presisi. Jadi kalau jawaban manual dan komputer beda jauh, berarti ada salah hitung/input.</p>
+  </div>
+
+  <h3>D. Pengenalan menu SPSS (dari modul praktikum)</h3>
+  <ul>
+    <li><strong>Data View</strong> = tempat ketik angka data (baris = responden, kolom = variabel).</li>
+    <li><strong>Variable View</strong> = tempat kasih nama variabel (Name tanpa spasi & simbol).</li>
+    <li><strong>Analyze</strong> = menu utama untuk semua analisis statistik.</li>
+    <li><strong>Output</strong> = jendela hasil (file ekstensi .spv) tempat semua tabel muncul.</li>
+  </ul>
+</section>
+
+
+<!-- ============ RINGKASAN AKHIR ============ -->
+<section id="ringkas">
+  <span class="sec-num">CONTEKAN AKHIR</span>
+  <h2>Satu tabel untuk semua</h2>
+  <p class="sub">Buka ini 5 menit sebelum ujian.</p>
+  <div class="tbl-wrap">
+  <table>
+    <tr><th>Materi</th><th>Rumus inti</th><th>H₀ ditolak jika</th><th>Hasil "bagus"</th></tr>
+    <tr><td>Normalitas K-S</td><td>Z=(Xi−x̄)/s ; cari |FT−FS|maks</td><td>|FT−FS| ≥ tabel</td><td>diterima (normal)</td></tr>
+    <tr><td>Homogenitas F</td><td>F = s²besar / s²kecil</td><td>F &gt; F tabel</td><td>diterima (homogen)</td></tr>
+    <tr><td>t Berpasangan</td><td>t = B̄ / (s_B/√n)</td><td>|t| ≥ t tabel</td><td>ditolak (ada beda)</td></tr>
+    <tr><td>t Bebas</td><td>t = (x̄₁−x̄₂)/(s_gab·√(1/n₁+1/n₂))</td><td>|t| ≥ t tabel</td><td>ditolak (ada beda)</td></tr>
+    <tr><td>Korelasi r</td><td>rumus Pearson ; KD = r²×100%</td><td>r &gt; r tabel</td><td>ditolak (ada hubungan)</td></tr>
+    <tr><td>Regresi</td><td>Ŷ = a + bX</td><td>t/F &gt; tabel (Sig.&lt;0,05)</td><td>ditolak (ada pengaruh)</td></tr>
+    <tr><td>SPSS (semua)</td><td>lihat angka Sig.</td><td>Sig. &lt; 0,05</td><td>tergantung uji</td></tr>
+  </table>
+  </div>
+
+  <div class="box warn">
+    <span class="tag">Tips terakhir biar nilai maksimal</span>
+    <p>1. <strong>Tulis lengkap 5 langkah</strong>: hipotesis → statistik uji → nilai tabel → kriteria → kesimpulan. Dosen sering kasih nilai per langkah, bukan cuma jawaban akhir.<br>
+    2. <strong>Selalu tulis kesimpulan kalimat</strong>, bukan cuma "H₀ ditolak". Tambahkan "artinya ada perbedaan/hubungan antara X dan Y".<br>
+    3. <strong>Cek arah perbandingan</strong> (≥ atau ≤). Ini jebakan paling umum.<br>
+    4. <strong>dk jangan salah</strong>: berpasangan n−1, bebas n₁+n₂−2, korelasi n−2.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p><strong>Sumber materi:</strong> Slide Dr. Riva Lesta Ariany (Normalitas, Homogenitas, Komparasi) &middot; Buku <em>Statistika Pendidikan</em> Yayu Nurhayati Rahayu, UIN Sunan Gunung Djati (Korelasi &amp; Determinasi) &middot; Modul Praktikum SPSS &middot; Rumus Regresi dari referensi baku statistika pendidikan.</p>
+  <p>Disusun untuk persiapan UAS. Semua angka contoh diambil persis dari dokumen asli supaya cocok dengan yang diajarkan. Selamat ujian &mdash; kamu sudah pegang semua yang dibutuhkan.</p>
+</footer>
+
+</body>
+</html>
